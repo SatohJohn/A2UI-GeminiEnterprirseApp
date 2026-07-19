@@ -85,7 +85,7 @@ requires-dist = [
     { name = "a2a-sdk", extras = ["http-server"], specifier = ">=0.3.25,<0.4.0" },
     { name = "a2ui-agent-sdk", specifier = ">=0.4.0" },
     { name = "cloudpickle", specifier = ">=3.1.2" },
-    { name = "google-adk", specifier = ">=1.28.0" },
+    { name = "google-adk", specifier = ">=2.5.0" },
     { name = "google-api-python-client" },
     { name = "google-cloud-aiplatform", extras = ["agent-engines", "adk"], specifier = ">=1.84" },
     { name = "google-genai", specifier = ">=1.27.0" },

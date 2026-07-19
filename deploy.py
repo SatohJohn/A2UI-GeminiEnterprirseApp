@@ -201,7 +201,7 @@ def main() -> None:
         "gcs_dir_name": "travel_planner",
         "requirements": [
             "google-cloud-aiplatform[agent_engines,adk]",
-            "google-adk>=1.28.0",
+            "google-adk>=2.5.0",
             "google-genai>=1.27.0",
             "python-dotenv>=1.1.0",
             "uvicorn",
@@ -216,7 +216,6 @@ def main() -> None:
         "http_options": {"api_version": "v1beta1"},
         "max_instances": 1,
         "extra_packages": [
-            "a2a_compat.py",
             "agent.py",
             "agent_engine_runtime.py",
             "prompt_builder.py",

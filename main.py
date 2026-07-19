@@ -1,7 +1,6 @@
 """Cloud Run A2A entry point — uses ADK's to_a2a() helper with a custom
 event converter that injects the A2UI catalog into part conversion."""
 
-import a2a_compat  # noqa: F401
 import logging
 import os
 from typing import Optional

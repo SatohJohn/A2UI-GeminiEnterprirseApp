@@ -13,7 +13,6 @@ obtain an A2A `AgentExecutor`. We assemble:
   `_A2aAgentExecutor` and bypass our custom event_converter.
 """
 
-import a2a_compat  # noqa: F401
 from typing import Optional
 
 from a2ui.adk.send_a2ui_to_client_toolset import A2uiPartConverter
