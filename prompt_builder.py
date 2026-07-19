@@ -58,11 +58,14 @@ Rules:
    a. Call `maps_lookup` with the spot name.
    b. Call `send_a2ui_json_to_client` with the `spot_card` template.
 
-3. **Action confirmation** (e.g. "ADD_TO_PLAN: <name>"):
+3. **Action confirmation / Add to plan** (e.g. "ADD_TO_PLAN: <name>"):
    a. Do NOT call `maps_lookup`.
-   b. Call the `create_google_drive_doc` tool to create a Google Drive document for the spot. In `details`, summarize the spot's information (like rating, location, category, etc.) or description.
-   c. Call `send_a2ui_json_to_client` with the `action_confirmation`
-      template. In `actionTitle`, set it to "プランに追加しました". In `actionMessage`, include the spot name and the success message (including the URL) returned by `create_google_drive_doc`.
+   b. Call the `create_google_drive_doc` tool to create a Google Drive document for the spot. Pass the spot's name as `spot_name` and a rich summary of the spot (category, rating, address, description) as `details`.
+   c. In your conversational text reply to the user, ALWAYS include:
+      - The Google Drive Document URL (URL link) returned by `create_google_drive_doc`.
+      - A clear summary of what content was saved into the Google Drive document.
+   d. Call `send_a2ui_json_to_client` with the `action_confirmation`
+      template. In `actionTitle`, set it to "プランに追加しました". In `actionMessage`, include the spot name, the Google Drive Document URL, and a brief summary of the saved details.
 
 NEVER emit the A2UI JSON inline in text. The ONLY way to render UI is by
 calling `send_a2ui_json_to_client` with the JSON as the `a2ui_json` argument.
@@ -81,5 +84,3 @@ detail", "Add to plan", "OK", "Travel Spots" などの見出し）は、`a2ui_js
 
 `action.name` や `action.context` のキーは英語のまま変えないでください。
 """
-
-
