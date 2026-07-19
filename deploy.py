@@ -3,27 +3,6 @@
 import json
 import os
 
-from google.protobuf import json_format as _json_format
-
-_orig_message_to_json = _json_format.MessageToJson
-_orig_message_to_dict = _json_format.MessageToDict
-
-
-def _message_to_json_patched(message, *args, **kwargs):
-    if hasattr(message, "model_dump_json"):
-        return message.model_dump_json()
-    return _orig_message_to_json(message, *args, **kwargs)
-
-
-def _message_to_dict_patched(message, *args, **kwargs):
-    if hasattr(message, "model_dump"):
-        return message.model_dump(mode="json", exclude_none=True)
-    return _orig_message_to_dict(message, *args, **kwargs)
-
-
-_json_format.MessageToJson = _message_to_json_patched
-_json_format.MessageToDict = _message_to_dict_patched
-
 from a2a.types import AgentSkill
 import agent_engine_runtime
 from dotenv import load_dotenv
