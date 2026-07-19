@@ -5,7 +5,7 @@ description = "A2UI Japan travel planner agent on Cloud Run (Gemini Enterprise).
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "a2a-sdk[http-server]>=0.3.25,<0.4.0",
+    "a2a-sdk[http-server]>=1.1.1",
     "google-adk>=1.28.0",
     "google-genai>=1.27.0",
     "python-dotenv>=1.1.0",
@@ -17,6 +17,11 @@ dependencies = [
     "httpx",
     "requests",
     "google-api-python-client",
+]
+
+[tool.uv]
+override-dependencies = [
+    "a2a-sdk>=1.1.1",
 ]
 
 [tool.hatch.build.targets.wheel]

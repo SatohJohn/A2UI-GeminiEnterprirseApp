@@ -8,6 +8,7 @@
   obtain grounded spot info before emitting the A2UI surface.
 """
 
+import a2a_compat  # noqa: F401
 import os
 
 from a2ui.adk.send_a2ui_to_client_toolset import (

@@ -205,7 +205,7 @@ def main() -> None:
             "google-genai>=1.27.0",
             "python-dotenv>=1.1.0",
             "uvicorn",
-            "a2a-sdk[http-server]>=0.3.25,<0.4.0",
+            "a2a-sdk[http-server]>=1.1.1",
             "cloudpickle>=3.1.2",
             "pydantic",
             "jsonschema>=4.0.0",
@@ -215,6 +215,7 @@ def main() -> None:
         "http_options": {"api_version": "v1beta1"},
         "max_instances": 1,
         "extra_packages": [
+            "a2a_compat.py",
             "agent.py",
             "agent_engine_runtime.py",
             "prompt_builder.py",
