@@ -205,7 +205,7 @@ def main() -> None:
             "google-genai>=1.27.0",
             "python-dotenv>=1.1.0",
             "uvicorn",
-            "a2a-sdk[http-server]==0.3.25",
+            "a2a-sdk[http-server]>=0.3.25,<0.4.0",
             "cloudpickle>=3.1.2",
             "pydantic",
             "jsonschema>=4.0.0",
