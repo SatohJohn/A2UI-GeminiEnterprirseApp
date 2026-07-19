@@ -80,7 +80,7 @@ def _agent_card() -> AgentCard:
                     required=False,
                     params={
                         "supportedCatalogIds": [
-                            "https://a2ui.org/specification/v0_8/standard_catalog_definition.json"
+                            f"https://a2ui.org/specification/v{VERSION_0_8}/standard_catalog_definition.json"
                         ]
                     },
                 )

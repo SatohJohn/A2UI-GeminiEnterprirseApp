@@ -190,7 +190,7 @@ def main() -> None:
         agent_card=base_agent_card,
         agent_executor_builder=agent_engine_runtime.build_executor,
     )
-    a2ui_agent.set_up()
+    # a2ui_agent.set_up()  # set_up is called remotely on Agent Engine runtime
     print("✓ Local A2aAgent constructed.")
 
     config = {
@@ -205,11 +205,12 @@ def main() -> None:
             "google-genai>=1.27.0",
             "python-dotenv>=1.1.0",
             "uvicorn",
-            "a2a-sdk[http-server]>=1.1.1",
+            "a2a-sdk[http-server]>=0.3.25,<0.4.0",
             "cloudpickle>=3.1.2",
             "pydantic",
             "jsonschema>=4.0.0",
             "a2ui-agent-sdk>=0.4.0",
+            "sse-starlette",
             "google-api-python-client",
         ],
         "http_options": {"api_version": "v1beta1"},
