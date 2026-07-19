@@ -11,8 +11,8 @@ from a2a.types import (
     AgentExtension,
     AgentSkill,
 )
-from a2ui.adk.a2a_extension.send_a2ui_to_client_toolset import A2uiPartConverter
-from a2ui.core.schema.constants import VERSION_0_8
+from a2ui.adk.send_a2ui_to_client_toolset import A2uiPartConverter
+from a2ui.schema.constants import VERSION_0_8
 from google.adk.a2a.executor.a2a_agent_executor import A2aAgentExecutor
 from google.adk.a2a.executor.config import A2aAgentExecutorConfig
 from google.adk.a2a.utils.agent_to_a2a import to_a2a

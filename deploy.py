@@ -209,7 +209,7 @@ def main() -> None:
             "cloudpickle>=3.1.2",
             "pydantic",
             "jsonschema>=4.0.0",
-            "a2ui-agent-sdk==0.1.2",
+            "a2ui-agent-sdk>=0.4.0",
             "google-api-python-client",
         ],
         "http_options": {"api_version": "v1beta1"},

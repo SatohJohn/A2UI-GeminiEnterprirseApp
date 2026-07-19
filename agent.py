@@ -10,13 +10,13 @@
 
 import os
 
-from a2ui.adk.a2a_extension.send_a2ui_to_client_toolset import (
+from a2ui.adk.send_a2ui_to_client_toolset import (
     SendA2uiToClientToolset,
 )
 from a2ui.basic_catalog.provider import BasicCatalog
-from a2ui.core.schema.common_modifiers import remove_strict_validation
-from a2ui.core.schema.constants import VERSION_0_8
-from a2ui.core.schema.manager import A2uiSchemaManager
+from a2ui.schema.common_modifiers import remove_strict_validation
+from a2ui.schema.constants import VERSION_0_8
+from a2ui.schema.manager import A2uiSchemaManager
 import dotenv
 from google.adk.agents.llm_agent import LlmAgent
 from google.adk.tools import google_maps_grounding

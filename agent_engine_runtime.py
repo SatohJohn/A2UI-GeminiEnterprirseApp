@@ -15,7 +15,7 @@ obtain an A2A `AgentExecutor`. We assemble:
 
 from typing import Optional
 
-from a2ui.adk.a2a_extension.send_a2ui_to_client_toolset import A2uiPartConverter
+from a2ui.adk.send_a2ui_to_client_toolset import A2uiPartConverter
 from google.adk.a2a.converters import part_converter
 from google.adk.a2a.executor.a2a_agent_executor import A2aAgentExecutor
 from google.adk.a2a.executor.config import A2aAgentExecutorConfig
