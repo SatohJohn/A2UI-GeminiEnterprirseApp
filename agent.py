@@ -77,6 +77,8 @@ instruction = schema_manager.generate_system_prompt(
     validate_examples=False,
 )
 
+from drive_tools import create_google_drive_doc
+
 a2ui_toolset = SendA2uiToClientToolset(
     a2ui_enabled=True,
     a2ui_catalog=a2ui_catalog,
@@ -89,5 +91,5 @@ root_agent = LlmAgent(
     name="travel_planner",
     description="Japan travel planning agent with A2UI rendering and Maps grounding.",
     instruction=instruction,
-    tools=[AgentTool(agent=maps_agent), a2ui_toolset],
+    tools=[AgentTool(agent=maps_agent), a2ui_toolset, create_google_drive_doc],
 )

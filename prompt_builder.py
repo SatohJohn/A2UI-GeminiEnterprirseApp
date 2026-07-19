@@ -60,8 +60,9 @@ Rules:
 
 3. **Action confirmation** (e.g. "ADD_TO_PLAN: <name>"):
    a. Do NOT call `maps_lookup`.
-   b. Call `send_a2ui_json_to_client` with the `action_confirmation`
-      template (set `actionTitle` and `actionMessage`).
+   b. Call the `create_google_drive_doc` tool to create a Google Drive document for the spot. In `details`, summarize the spot's information (like rating, location, category, etc.) or description.
+   c. Call `send_a2ui_json_to_client` with the `action_confirmation`
+      template. In `actionTitle`, set it to "プランに追加しました". In `actionMessage`, include the spot name and the success message (including the URL) returned by `create_google_drive_doc`.
 
 NEVER emit the A2UI JSON inline in text. The ONLY way to render UI is by
 calling `send_a2ui_json_to_client` with the JSON as the `a2ui_json` argument.

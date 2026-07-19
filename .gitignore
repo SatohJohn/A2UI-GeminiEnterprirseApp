@@ -4,3 +4,7 @@ __pycache__/
 .env.local
 .venv/
 *.pyc
+travel_planner/
+run_local.py
+
+client_secret.json

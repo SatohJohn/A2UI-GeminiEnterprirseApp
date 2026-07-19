@@ -76,8 +76,26 @@ def _register_on_gemini_enterprise(agent_card_json: str) -> dict:
         f"locations/global/collections/default_collection/engines/{GE_APP_ID}/"
         "assistants/default_assistant/agents"
     )
+    headers = {
+        "Authorization": f"Bearer {_bearer_token()}",
+        "Content-Type": "application/json",
+        "X-Goog-User-Project": PROJECT_ID,
+    }
+
+    # Check if an agent with the same DISPLAY_NAME already exists
+    print("Checking for existing agents...")
+    existing_agent_name = None
+    list_resp = requests.get(endpoint, headers=headers)
+    if list_resp.status_code == 200:
+        agents = list_resp.json().get("agents", [])
+        for agent in agents:
+            if agent.get("displayName") == DISPLAY_NAME:
+                existing_agent_name = agent.get("name")
+                break
+    else:
+        print(f"⚠ Failed to list existing agents ({list_resp.status_code}): {list_resp.text}")
+
     payload: dict = {
-        "name": AGENT_NAME,
         "displayName": DISPLAY_NAME,
         "description": DESCRIPTION,
         "a2aAgentDefinition": {"jsonAgentCard": agent_card_json},
@@ -85,9 +103,12 @@ def _register_on_gemini_enterprise(agent_card_json: str) -> dict:
 
     agent_authorization = os.environ.get("AGENT_AUTHORIZATION")
     if agent_authorization:
-        # `agent_authorization` is required for Agent Engine A2A endpoints
-        # because Vertex AI rejects pure service-account calls from GE.
+        # `agentAuthorization` (singular) is required for Agent Engine A2A
+        # endpoints because Vertex AI rejects pure service-account calls
+        # from GE. (`toolAuthorizations` is for tools the agent calls
+        # on behalf of the user — a separate concern.)
         payload["authorizationConfig"] = {
+            "agentAuthorization": agent_authorization,
             "toolAuthorizations": [agent_authorization]
         }
         print(f"✓ Using AGENT_AUTHORIZATION: {agent_authorization}")
@@ -96,17 +117,29 @@ def _register_on_gemini_enterprise(agent_card_json: str) -> dict:
             "⚠ AGENT_AUTHORIZATION env var not set. GE will likely receive 401"
             " when invoking the Agent Engine A2A endpoint."
         )
-    headers = {
-        "Authorization": f"Bearer {_bearer_token()}",
-        "Content-Type": "application/json",
-        "X-Goog-User-Project": PROJECT_ID,
-    }
-    resp = requests.post(endpoint, headers=headers, json=payload)
-    if resp.status_code == 200:
-        print("✓ Agent registered with Gemini Enterprise.")
-        return resp.json()
-    print(f"✗ Registration failed ({resp.status_code}): {resp.text}")
-    resp.raise_for_status()
+
+    if existing_agent_name:
+        payload["name"] = existing_agent_name
+        print(f"Found existing agent: {existing_agent_name}. Updating it...")
+        patch_url = f"https://discoveryengine.googleapis.com/v1alpha/{existing_agent_name}"
+        params = {
+            "updateMask": "a2aAgentDefinition,displayName,description,authorizationConfig"
+        }
+        resp = requests.patch(patch_url, headers=headers, json=payload, params=params)
+        if resp.status_code == 200:
+            print("✓ Agent updated with Gemini Enterprise.")
+            return resp.json()
+        print(f"✗ Update failed ({resp.status_code}): {resp.text}")
+        resp.raise_for_status()
+    else:
+        payload["name"] = AGENT_NAME
+        print("No existing agent found. Registering a new one...")
+        resp = requests.post(endpoint, headers=headers, json=payload)
+        if resp.status_code == 200:
+            print("✓ Agent registered with Gemini Enterprise.")
+            return resp.json()
+        print(f"✗ Registration failed ({resp.status_code}): {resp.text}")
+        resp.raise_for_status()
     return {}
 
 
@@ -177,14 +210,15 @@ def main() -> None:
             "pydantic",
             "jsonschema>=4.0.0",
             "a2ui-agent-sdk==0.1.2",
+            "google-api-python-client",
         ],
         "http_options": {"api_version": "v1beta1"},
         "max_instances": 1,
         "extra_packages": [
-            "__init__.py",
             "agent.py",
             "agent_engine_runtime.py",
             "prompt_builder.py",
+            "drive_tools.py",
             "examples",
         ],
         "env_vars": {

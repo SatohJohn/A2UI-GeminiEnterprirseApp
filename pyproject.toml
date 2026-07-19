@@ -16,6 +16,7 @@ dependencies = [
     "cloudpickle>=3.1.2",
     "httpx",
     "requests",
+    "google-api-python-client",
 ]
 
 [tool.hatch.build.targets.wheel]
