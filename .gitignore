@@ -8,3 +8,6 @@ travel_planner/
 run_local.py
 
 client_secret.json
+
+# local drafts / scratch
+scratch/

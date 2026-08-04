@@ -8,3 +8,9 @@ __pycache__/
 .pytest_cache/
 .adk/
 CLAUDE.md
+client_secret.json
+debug/
+test/
+scratch/
+README.md
+blog.md

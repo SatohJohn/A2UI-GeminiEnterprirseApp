@@ -4,7 +4,7 @@ import json
 import os
 
 from a2a.types import AgentSkill
-import agent_engine_runtime
+import agent
 from dotenv import load_dotenv
 from google.auth import default
 from google.auth.transport.requests import Request
@@ -28,7 +28,7 @@ def _require_env(name: str) -> str:
 
 
 PROJECT_ID = _require_env("GOOGLE_CLOUD_PROJECT")
-LOCATION = os.environ.get("GOOGLE_CLOUD_LOCATION", "us-central1")
+LOCATION = os.environ.get("REASONING_ENGINE_LOCATION", "us-central1")
 STAGING_BUCKET = os.environ.get(
     "STAGING_BUCKET", f"gs://{PROJECT_ID}-agent-engine-staging"
 )
@@ -167,7 +167,7 @@ def main() -> None:
 
     a2ui_agent = A2aAgent(
         agent_card=base_agent_card,
-        agent_executor_builder=agent_engine_runtime.build_executor,
+        agent_executor_builder=agent.build_executor,
     )
     # a2ui_agent.set_up()  # set_up is called remotely on Agent Engine runtime
     print("✓ Local A2aAgent constructed.")
@@ -196,15 +196,16 @@ def main() -> None:
         "max_instances": 1,
         "extra_packages": [
             "agent.py",
-            "agent_engine_runtime.py",
             "prompt_builder.py",
             "drive_tools.py",
             "examples",
         ],
         "env_vars": {
             "NUM_WORKERS": "1",
-            "MODEL": os.environ.get("MODEL", "gemini-2.5-pro"),
+            "MODEL": os.environ.get("MODEL", "gemini-3.5-flash-lite"),
+            "GOOGLE_CLOUD_LOCATION": os.environ.get("GOOGLE_CLOUD_LOCATION", "global"),
             "GOOGLE_GENAI_USE_VERTEXAI": "TRUE",
+            **({"GOOGLE_DRIVE_FOLDER_ID": os.environ["GOOGLE_DRIVE_FOLDER_ID"]} if "GOOGLE_DRIVE_FOLDER_ID" in os.environ else {}),
         },
     }
 
@@ -232,24 +233,34 @@ def main() -> None:
     card = resp.json()
 
     # Agent Engine's auto-generated card does not include A2UI capabilities yet;
-    # inject them so Gemini Enterprise routes the request via A2UI v0.8.
+    # inject them so Gemini Enterprise routes the request via A2UI v0.8 or v0.9.
     card["capabilities"] = {
         "streaming": False,
         "extensions": [
             {
                 "uri": "https://a2ui.org/a2a-extension/a2ui/v0.8",
-                "description": "Ability to render A2UI",
+                "description": "Ability to render A2UI v0.8",
                 "required": False,
                 "params": {
                     "supportedCatalogIds": [
                         "https://a2ui.org/specification/v0_8/standard_catalog_definition.json"
                     ]
                 },
-            }
+            },
+            {
+                "uri": "https://a2ui.org/a2a-extension/a2ui/v0.9.1",
+                "description": "Ability to render A2UI v0.9.1",
+                "required": False,
+                "params": {
+                    "supportedCatalogIds": [
+                        "https://a2ui.org/specification/v0_9_1/standard_catalog_definition.json"
+                    ]
+                },
+            },
         ],
     }
     card_str = json.dumps(card)
-    print("✓ A2UI extension injected into agent card.")
+    print("✓ A2UI extensions (v0.8 & v0.9.1) injected into agent card.")
 
     enterprise_agent = _register_on_gemini_enterprise(card_str)
     print("=" * 80)

@@ -1,0 +1,112 @@
+[
+  {
+    "beginRendering": {
+      "surfaceId": "spot-card",
+      "root": "main_card"
+    }
+  },
+  {
+    "surfaceUpdate": {
+      "surfaceId": "spot-card",
+      "components": [
+        {
+          "id": "main_card",
+          "component": {"Card": {"child": "main_column"}}
+        },
+        {
+          "id": "main_column",
+          "component": {
+            "Column": {
+              "children": {
+                "explicitList": [
+                  "spot_name",
+                  "spot_subtitle",
+                  "spot_rating",
+                  "div",
+                  "category_text",
+                  "address_text",
+                  "hours_text",
+                  "admission_text",
+                  "detail_text",
+                  "add_button"
+                ]
+              },
+              "alignment": "stretch"
+            }
+          }
+        },
+        {
+          "id": "spot_name",
+          "component": {"Text": {"text": {"path": "/name"}, "usageHint": "h2"}}
+        },
+        {
+          "id": "spot_subtitle",
+          "component": {"Text": {"text": {"path": "/city"}, "usageHint": "h4"}}
+        },
+        {
+          "id": "spot_rating",
+          "component": {"Text": {"text": {"path": "/rating"}, "usageHint": "caption"}}
+        },
+        {
+          "id": "div",
+          "component": {"Divider": {}}
+        },
+        {
+          "id": "category_text",
+          "component": {"Text": {"text": {"path": "/category"}, "usageHint": "h5"}}
+        },
+        {
+          "id": "address_text",
+          "component": {"Text": {"text": {"path": "/address"}}}
+        },
+        {
+          "id": "hours_text",
+          "component": {"Text": {"text": {"path": "/openHours"}}}
+        },
+        {
+          "id": "admission_text",
+          "component": {"Text": {"text": {"path": "/admission"}}}
+        },
+        {
+          "id": "detail_text",
+          "component": {"Text": {"text": {"path": "/detail"}, "usageHint": "body"}}
+        },
+        {
+          "id": "add_button_text",
+          "component": {"Text": {"text": {"literalString": "プランに追加"}}}
+        },
+        {
+          "id": "add_button",
+          "component": {
+            "Button": {
+              "child": "add_button_text",
+              "primary": true,
+              "action": {
+                "name": "add_to_plan",
+                "context": [
+                  {"key": "spotName", "value": {"path": "/name"}}
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "dataModelUpdate": {
+      "surfaceId": "spot-card",
+      "path": "/",
+      "contents": [
+        {"key": "name", "valueString": "清水寺"},
+        {"key": "city", "valueString": "京都"},
+        {"key": "category", "valueString": "寺院"},
+        {"key": "rating", "valueString": "★★★★★"},
+        {"key": "address", "valueString": "京都市東山区清水1丁目"},
+        {"key": "openHours", "valueString": "6:00–18:00"},
+        {"key": "admission", "valueString": "¥400"},
+        {"key": "detail", "valueString": "音羽山に建つ象徴的な寺院。広大な舞台からの眺めが有名。"}
+      ]
+    }
+  }
+]

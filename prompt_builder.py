@@ -63,12 +63,16 @@ Rules:
    a. Identify the target spot name and details from the message or previous turn context. If unknown, use the last discussed spot.
    b. **CRITICAL STEP**: You MUST execute the `create_google_drive_doc` tool.
       Pass the spot name as `spot_name` and a rich summary (category, rating, address, description) as `details`.
-   c. **CONVERSATIONAL REPLY**: In your prose reply text, ALWAYS include:
-      - The created Google Drive Document URL (`webViewLink`) returned by `create_google_drive_doc`.
-      - A clear summary of the saved travel plan details.
-   d. Call `send_a2ui_json_to_client` with the `action_confirmation` template.
-      Set `actionTitle` to "プランに追加しました".
-      Set `actionMessage` to include the spot name, the Google Drive Document URL, and the summary of saved details.
+   c. **CHECK TOOL RESULT**:
+      - If `create_google_drive_doc` returned an error or failure message:
+        Call `send_a2ui_json_to_client` with `action_confirmation` template.
+        Set `actionTitle` to "保存に失敗しました".
+        Set `actionMessage` to the exact error message returned by `create_google_drive_doc`.
+      - If `create_google_drive_doc` succeeded:
+        In prose text, include the Google Drive Document URL (`webViewLink`) and summary.
+        Call `send_a2ui_json_to_client` with `action_confirmation` template.
+        Set `actionTitle` to "プランに追加しました".
+        Set `actionMessage` to include the spot name, the Google Drive Document URL, and the summary of saved details.
 
 NEVER emit the A2UI JSON inline in text. The ONLY way to render UI is by
 calling `send_a2ui_json_to_client` with the JSON as the `a2ui_json` argument.

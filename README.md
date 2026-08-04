@@ -1,79 +1,77 @@
-# A2UI + Google ADK サンプルアプリ: Japan Travel Planner
+# A2UI × Gemini Enterprise App: Japan Travel Planner
 
-Google ADK と [A2UI (Agent-to-User Interface)](https://github.com/google/A2UI) を使用した、日本旅行プランニングエージェントのサンプルアプリケーションです。`adk web` 上で A2UI のリッチ UI（カード、リスト、ボタン等）がレンダリングされます。
+Google ADK と [A2UI](https://a2ui.org/) を使った日本旅行プランニングエージェントです。
+Gemini Enterprise App に **A2A エージェント**として登録すると、チャット内にカード・リスト・ボタンなどのリッチ UI がレンダリングされます。「プランに追加」ボタンからユーザー本人の Google Drive にドキュメントを保存する tool 連携も含みます。
+
+ホスティングは **Cloud Run** と **Vertex AI Agent Engine (Agent Runtime)** の両方に対応しています。
 
 ## 機能
 
-- **旅行スポット検索**: 都市名やカテゴリで日本の観光スポットを検索
-- **スポット詳細表示**: 各スポットの詳細情報（営業時間、入場料など）を表示
-- **リッチ UI レスポンス**: A2UI v0.8 によるカード、アイコン、ボタンなどの構造化 UI を `adk web` 上で直接レンダリング
-
-## セットアップ
-
-### 1. 依存関係のインストール
-
-```bash
-pip install -U google-adk a2ui-agent-sdk
-# or
-uv sync
-```
-
-### 2. 環境変数の設定
-
-```bash
-cp travel_planner/.env.example travel_planner/.env
-```
-
-`travel_planner/.env` を編集:
-
-```bash
-# AI Studio を使う場合
-GOOGLE_API_KEY=your-gemini-api-key-here
-GOOGLE_GENAI_USE_VERTEXAI=False
-
-# Vertex AI を使う場合
-# GOOGLE_CLOUD_PROJECT=your-project-id
-# GOOGLE_CLOUD_LOCATION=global
-# GOOGLE_GENAI_USE_VERTEXAI=True
-```
-
-## 実行方法
-
-```bash
-adk web --port 8080 --allow_origins "*" --reload_agents travel_planner
-```
-
-ブラウザで `http://localhost:8080` を開き、エージェントと対話してください。
-
-## 使用例
-
-```
-Find temples in Kyoto
-Show me landmarks in Tokyo
-What nature spots are in Nara?
-Tell me about Fushimi Inari Shrine
-Does anything need my attention in Osaka?
-```
-
-## 仕組み
-
-```
-User → adk web → Gemini (A2UI JSON生成) → after_model_callback → adk web (A2UIレンダリング)
-```
-
-1. `A2uiSchemaManager` が A2UI v0.8 のスキーマとコンポーネントカタログを含むシステムプロンプトを生成
-2. Gemini が A2UI JSON（`beginRendering`, `surfaceUpdate`, `dataModelUpdate`）を出力
-3. `after_model_callback` が JSON を `<a2a_datapart_json>` タグで包んで `adk web` に渡す
-4. `adk web` がリッチ UI コンポーネントとしてレンダリング
+- **旅行スポット検索**: Google Maps grounding で日本の観光スポットを検索し、A2UI のリスト/カードで表示
+- **アクション連携**: カードの「プランに追加」ボタン → `create_google_drive_doc` tool → ユーザーのマイドライブに Google ドキュメントを作成
+- **A2UI v0.8 / v0.9.1**: Agent Card の extension で両バージョンを宣言
 
 ## プロジェクト構成
 
 ```
-travel_planner/
-├── __init__.py       # パッケージ初期化
-├── agent.py          # エージェント定義 (root_agent + A2UI設定)
-├── a2ui_utils.py     # after_model_callback (JSON → adk web レンダリング変換)
-├── tools.py          # ツール定義 (search_spots, get_spot_detail)
-├── spot_data.json    # サンプル観光スポットデータ
-└── .env.example      # 環境変数テンプレート
+.
+├── agent.py            # Agent 本体 + A2A executor/converter（両ホスティング共通）
+├── drive_tools.py      # Google Drive 連携 tool（ユーザー OAuth トークンで書き込み）
+├── prompt_builder.py   # UI 用プロンプト
+├── main.py             # Cloud Run 用エントリポイント (to_a2a)
+├── deploy.py           # Agent Runtime への deploy + Gemini Enterprise App 登録
+├── deploy.sh           # Cloud Run への deploy + Gemini Enterprise App 登録
+├── examples/           # A2UI の Few-Shot テンプレート (0.8 / 0.9.1)
+├── debug/              # GE→Agent のトークン受け渡し検証環境（詳細は debug/README.md）
+└── test/               # 統合テスト・E2E テスト
+```
+
+## セットアップ
+
+```bash
+uv sync
+cp .env.example .env   # 値を自分の環境に合わせて設定
+```
+
+Gemini Enterprise App の OAuth 連携（Drive 連携に必要）には OAuth クライアントが必要です。
+Web アプリケーション型の OAuth クライアントを作成し、リダイレクト URI に以下を登録して `client_secret.json` としてリポジトリ直下に保存してください（gitignore 済み）。
+
+```
+https://vertexaisearch.cloud.google.com/oauth-redirect
+https://vertexaisearch.cloud.google.com/static/oauth/oauth.html
+```
+
+## デプロイ
+
+### Cloud Run（推奨: Drive などユーザー代理 tool を使う場合）
+
+```bash
+# 認可リソースの作成（初回のみ）
+GOOGLE_CLOUD_PROJECT_NUMBER=... uv run python debug/create_cloudrun_auth.py
+
+bash deploy.sh
+```
+
+### Agent Runtime (Vertex AI Agent Engine)
+
+```bash
+AGENT_AUTHORIZATION=projects/{PROJECT_NUMBER}/locations/global/authorizations/{AUTH_ID} \
+  uv run python deploy.py
+```
+
+## 重要: ホスティングによる認証の違い
+
+Gemini Enterprise App はユーザーの OAuth トークンを A2A エージェントへ **HTTP の `Authorization` ヘッダーでのみ**渡します。
+
+| 構成 | ユーザートークン | Drive 等のユーザー代理アクセス |
+|---|---|---|
+| A2A × Cloud Run | ヘッダーがそのまま届く | ◯ |
+| A2A × Agent Runtime | API 層で消費され、プラットフォーム JWT に置換される | ☓ |
+
+検証の詳細（シーケンス図・実測ログ）は [debug/auth-flow.md](debug/auth-flow.md) を参照してください。
+
+## テスト
+
+```bash
+uv run pytest test/   # 環境変数 GOOGLE_CLOUD_PROJECT 等が必要（.env 参照）
 ```
